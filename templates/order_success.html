@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Заказ создан{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container text-center">
+        <div class="success-icon">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h1 class="page-title">Заказ создан!</h1>
+        <p class="page-subtitle">Спасибо за заказ. Ниже инструкция по оплате.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="order-success-layout">
+            <!-- Orders -->
+            <div class="order-details-card">
+                <h3>Детали заказа</h3>
+                {% for order in orders %}
+                <div class="order-item">
+                    <div class="order-item-header">
+                        <span class="order-id">#{{ order.id }}</span>
+                        <span class="{{ order.status|status_class }}">{{ order.status|status_label }}</span>
+                    </div>
+                    <p><strong>{{ order.service_name }}</strong></p>
+                    {% if order.link %}<p>Ссылка: {{ order.link }}</p>{% endif %}
+                    {% if order.quantity != '1' %}<p>Кол-во: {{ order.quantity }}</p>{% endif %}
+                    <p class="order-item-price">${{ "%.2f"|format(order.price_usd or 0) }}</p>
+                </div>
+                {% endfor %}
+                <div class="order-total">
+                    <span>Итого к оплате:</span>
+                    <span>${{ "%.2f"|format(total) }}</span>
+                </div>
+            </div>
+
+            <!-- Payment info -->
+            <div class="payment-info-card">
+                <h3>Инструкция по оплате</h3>
+
+                {% if method == 'cryptobot' %}
+                <div class="info-block">
+                    <p>Нажмите кнопку ниже для оплаты через CryptoBot:</p>
+                    {% for order in orders %}
+                    <button class="btn btn-primary btn-block mt-1 crypto-pay-btn"
+                            data-order-id="{{ order.id }}">
+                        Оплатить #{{ order.id }} &mdash; ${{ "%.2f"|format(order.price_usd or 0) }}
+                    </button>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="info-block">
+                    <p>Переведите <strong>${{ "%.2f"|format(total) }} USDT</strong> на адрес:</p>
+
+                    {% if method == 'usdt_trc20' and payment_details.usdt_trc20 %}
+                    <div class="wallet-address">
+                        <span class="wallet-network">TRC20</span>
+                        <code class="wallet-code" id="walletAddr">{{ payment_details.usdt_trc20 }}</code>
+                        <button class="btn-icon copy-addr-btn" title="Скопировать">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        </button>
+                    </div>
+                    {% elif method == 'usdt_ton' and payment_details.usdt_ton %}
+                    <div class="wallet-address">
+                        <span class="wallet-network">TON</span>
+                        <code class="wallet-code" id="walletAddr">{{ payment_details.usdt_ton }}</code>
+                        <button class="btn-icon copy-addr-btn" title="Скопировать">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        </button>
+                    </div>
+                    {% elif method == 'usdt_bep20' and payment_details.usdt_bep20 %}
+                    <div class="wallet-address">
+                        <span class="wallet-network">BEP20</span>
+                        <code class="wallet-code" id="walletAddr">{{ payment_details.usdt_bep20 }}</code>
+                        <button class="btn-icon copy-addr-btn" title="Скопировать">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        </button>
+                    </div>
+                    {% endif %}
+
+                    <div class="payment-steps">
+                        <p>1. Скопируйте адрес кошелька</p>
+                        <p>2. Отправьте точную сумму <strong>${{ "%.2f"|format(total) }}</strong></p>
+                        <p>3. Напишите нам в Telegram подтверждение оплаты</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="payment-contact">
+                    <p>После оплаты свяжитесь с нами для подтверждения:</p>
+                    <a href="https://t.me/{{ admin_username }}" class="btn btn-outline btn-block" target="_blank">
+                        Написать в Telegram
+                    </a>
+                </div>
+
+                <div class="order-track-links mt-2">
+                    <p>Отслеживание заказов:</p>
+                    {% for order in orders %}
+                    <a href="{{ url_for('order_status', order_id=order.id) }}" class="track-link">#{{ order.id }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Copy wallet address — no inline handlers
+document.querySelectorAll('.copy-addr-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        var addr = document.getElementById('walletAddr').textContent;
+        navigator.clipboard.writeText(addr).then(function() {
+            btn.style.color = '#22c55e';
+            setTimeout(function() { btn.style.color = ''; }, 2000);
+        });
+    });
+});
+
+// CryptoBot invoice — uses data-attribute instead of inline onclick
+var csrfToken = '{{ csrf_token() }}';
+document.querySelectorAll('.crypto-pay-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        var orderId = btn.getAttribute('data-order-id');
+        fetch('/api/crypto/invoice', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
+            },
+            body: JSON.stringify({order_id: orderId})
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (d.url) window.open(d.url, '_blank');
+            else alert(d.error || 'Ошибка создания счёта');
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}{{ svc.name }}{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container">
+        <a href="{{ url_for('catalog_category', category=svc.cat) }}" class="back-link">&larr; {{ cat_info.name }}</a>
+        <h1 class="page-title">{{ svc.name }}</h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="service-detail-grid">
+            <!-- Info -->
+            <div class="service-info-card">
+                <div class="service-price-lg">
+                    {% if svc.price_min %}
+                        от ${{ svc.price_min }}
+                    {% elif svc.price %}
+                        ${{ svc.price }}
+                        {% if svc.qty %}<span class="price-unit">/ шт.</span>{% endif %}
+                    {% else %}
+                        Цена по запросу
+                    {% endif %}
+                </div>
+
+                {% if svc.cat == 'top' %}
+                <div class="info-block">
+                    <h4>Что включено</h4>
+                    <ul class="feature-list">
+                        <li>Запуск ботов для вывода в топ поиска</li>
+                        <li>Гарантия выхода в топ-10</li>
+                        <li>Отчёт о выполнении</li>
+                    </ul>
+                </div>
+                {% elif svc.cat == 'chats' %}
+                <div class="info-block">
+                    <h4>Описание</h4>
+                    <ul class="feature-list">
+                        <li>Готовый Telegram чат указанного года</li>
+                        <li>Передача прав администратора</li>
+                        <li>Гарантия работоспособности</li>
+                    </ul>
+                </div>
+                {% elif svc.cat == 'channels' %}
+                <div class="info-block">
+                    <h4>Описание</h4>
+                    <ul class="feature-list">
+                        <li>Готовый Telegram канал указанного года</li>
+                        <li>Передача прав владельца</li>
+                        <li>Чистая история</li>
+                    </ul>
+                </div>
+                {% elif svc.cat == 'inviting' %}
+                <div class="info-block">
+                    <h4>Описание</h4>
+                    <ul class="feature-list">
+                        <li>Привлечение живой аудитории в ваш чат</li>
+                        <li>Целевые пользователи по тематике</li>
+                        <li>Отчёт о выполнении</li>
+                    </ul>
+                </div>
+                {% elif svc.cat == 'botdev' %}
+                <div class="info-block">
+                    <h4>Описание</h4>
+                    <ul class="feature-list">
+                        <li>Разработка Telegram бота под ключ</li>
+                        <li>Индивидуальное ТЗ</li>
+                        <li>Поддержка после сдачи</li>
+                    </ul>
+                    <p class="info-note">Для заказа разработки свяжитесь с нами через Telegram</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Order form -->
+            <div class="order-form-card">
+                <h3>Оформить заказ</h3>
+
+                {% if svc.price is none and svc.cat == 'botdev' %}
+                <div class="info-block">
+                    <p>Для заказа разработки бота свяжитесь с нами:</p>
+                    <a href="https://t.me/{{ admin_username }}" class="btn btn-primary btn-block" target="_blank">Написать в Telegram</a>
+                </div>
+                {% elif svc.coming_soon %}
+                <div class="info-block">
+                    <p>Эта услуга скоро будет доступна!</p>
+                </div>
+                {% else %}
+                <form method="POST" action="{{ url_for('cart_add') }}" id="orderForm">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="service_key" value="{{ key }}">
+
+                    {% if svc.ask_bot %}
+                    <div class="form-group">
+                        <label class="form-label">Ссылка на бота</label>
+                        <input type="text" name="link" class="input" placeholder="@mybotname или https://t.me/mybotname" required>
+                        <span class="form-hint">Укажите username или ссылку на вашего бота</span>
+                    </div>
+                    {% elif svc.ask_chat %}
+                    <div class="form-group">
+                        <label class="form-label">Ссылка на чат</label>
+                        <input type="text" name="link" class="input" placeholder="https://t.me/mychat" required>
+                        <span class="form-hint">Укажите ссылку на ваш чат для привлечения</span>
+                    </div>
+                    {% endif %}
+
+                    {% if svc.qty %}
+                    <div class="form-group">
+                        <label class="form-label">Количество</label>
+                        <input type="number" name="qty" class="input" value="1" min="1" id="qtyInput">
+                    </div>
+                    {% endif %}
+
+                    <div class="form-group">
+                        <label class="form-label">Комментарий <span class="optional">(необязательно)</span></label>
+                        <textarea name="comment" class="input textarea" rows="3" placeholder="Дополнительная информация к заказу..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Промокод <span class="optional">(необязательно)</span></label>
+                        <div class="promo-row">
+                            <input type="text" name="promo" class="input" id="promoInput" placeholder="Введите промокод">
+                            <button type="button" class="btn btn-outline btn-sm" id="checkPromoBtn">Проверить</button>
+                        </div>
+                        <span class="form-hint" id="promoResult"></span>
+                    </div>
+
+                    <div class="price-summary" id="priceSummary">
+                        <div class="price-row">
+                            <span>Цена:</span>
+                            <span id="priceDisplay">
+                                {% if svc.price_min %}от ${{ svc.price_min }}{% elif svc.price %}${{ svc.price }}{% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Добавить в корзину</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if svc.price %}
+<script>
+(function() {
+    var basePrice = {{ svc.price|float }};
+    var csrfToken = '{{ csrf_token() }}';
+    var qtyInput = document.getElementById('qtyInput');
+    var priceDisplay = document.getElementById('priceDisplay');
+    var promoInput = document.getElementById('promoInput');
+    var checkBtn = document.getElementById('checkPromoBtn');
+    var promoResult = document.getElementById('promoResult');
+    var discount = 0;
+
+    function updatePrice() {
+        var qty = qtyInput ? parseInt(qtyInput.value) || 1 : 1;
+        var price = basePrice * qty;
+        if (discount > 0) {
+            price = price * (1 - discount / 100);
+        }
+        // Use textContent to avoid XSS — build discount badge via DOM
+        priceDisplay.textContent = '$' + price.toFixed(2);
+        if (discount > 0) {
+            var badge = document.createElement('span');
+            badge.className = 'discount-badge';
+            badge.textContent = '-' + discount + '%';
+            priceDisplay.appendChild(document.createTextNode(' '));
+            priceDisplay.appendChild(badge);
+        }
+    }
+
+    if (qtyInput) qtyInput.addEventListener('input', updatePrice);
+
+    if (checkBtn) {
+        checkBtn.addEventListener('click', function() {
+            var code = promoInput.value.trim();
+            if (!code) return;
+            fetch('/api/promo/check', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken
+                },
+                body: JSON.stringify({code: code})
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (d.valid) {
+                    discount = d.discount;
+                    promoResult.textContent = 'Скидка ' + d.discount + '% применена!';
+                    promoResult.className = 'form-hint promo-ok';
+                } else {
+                    discount = 0;
+                    promoResult.textContent = 'Промокод не найден';
+                    promoResult.className = 'form-hint promo-err';
+                }
+                updatePrice();
+            });
+        });
+    }
+})();
+</script>
+{% endif %}
+{% endblock %}

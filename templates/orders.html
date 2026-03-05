@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Мои заказы{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container">
+        <h1 class="page-title">Мои заказы</h1>
+        <p class="page-subtitle">@{{ username }}</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if orders %}
+        <div class="orders-list">
+            {% for order in orders %}
+            <a href="{{ url_for('order_status', order_id=order.id) }}" class="order-row">
+                <div class="order-row-main">
+                    <span class="order-id">#{{ order.id }}</span>
+                    <span class="order-name">{{ order.service_name }}</span>
+                </div>
+                <div class="order-row-meta">
+                    <span class="order-row-price">${{ "%.2f"|format(order.price_usd or 0) }}</span>
+                    <span class="{{ order.status|status_class }}">{{ order.status|status_label }}</span>
+                    <span class="order-date">{{ order.created_at.strftime('%d.%m.%Y') if order.created_at else '' }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>Заказов пока нет</h3>
+            <p>Оформите первый заказ в каталоге</p>
+            <a href="{{ url_for('catalog') }}" class="btn btn-primary">Перейти в каталог</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

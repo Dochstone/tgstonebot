@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Мои заказы{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container">
+        <h1 class="page-title">Мои заказы</h1>
+        <p class="page-subtitle">Введите ваш Telegram username для поиска заказов</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="max-width: 480px;">
+        <form method="GET" action="{{ url_for('my_orders') }}" class="search-form">
+            <div class="form-group">
+                <input type="text" name="tg" class="input input-lg" placeholder="@username" required>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block btn-lg">Найти заказы</button>
+        </form>
+
+        <div class="text-center mt-2">
+            <p class="text-muted">Или найдите заказ по номеру:</p>
+            <form method="GET" action="" class="search-form mt-1" id="orderSearchForm">
+                <div class="form-group">
+                    <input type="text" class="input" placeholder="Номер заказа (например: A1B2C3D4)" id="orderIdInput">
+                </div>
+                <button type="submit" class="btn btn-outline btn-block">Найти заказ</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<script>
+document.getElementById('orderSearchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var id = document.getElementById('orderIdInput').value.trim();
+    // Validate: only alphanumeric, 8 chars (order ID format)
+    if (id && /^[A-Za-z0-9]{1,10}$/.test(id)) {
+        window.location.href = '/order/' + encodeURIComponent(id);
+    }
+});
+</script>
+{% endblock %}

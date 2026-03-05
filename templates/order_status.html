@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Заказ #{{ order.id }}{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container">
+        <a href="{{ url_for('my_orders') }}" class="back-link">&larr; Мои заказы</a>
+        <h1 class="page-title">Заказ #{{ order.id }}</h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="order-detail-card">
+            <div class="order-status-badge {{ order.status|status_class }}">
+                {{ order.status|status_label }}
+            </div>
+
+            <div class="order-fields">
+                <div class="order-field">
+                    <span class="field-label">Услуга</span>
+                    <span class="field-value">{{ order.service_name }}</span>
+                </div>
+                {% if order.link %}
+                <div class="order-field">
+                    <span class="field-label">Ссылка</span>
+                    <span class="field-value">{{ order.link }}</span>
+                </div>
+                {% endif %}
+                <div class="order-field">
+                    <span class="field-label">Количество</span>
+                    <span class="field-value">{{ order.quantity }}</span>
+                </div>
+                <div class="order-field">
+                    <span class="field-label">Стоимость</span>
+                    <span class="field-value">${{ "%.2f"|format(order.price_usd or 0) }}</span>
+                </div>
+                {% if order.promo_code %}
+                <div class="order-field">
+                    <span class="field-label">Промокод</span>
+                    <span class="field-value">{{ order.promo_code }} (-{{ order.discount_percent|int }}%)</span>
+                </div>
+                {% endif %}
+                {% if order.comment and order.comment != '---' %}
+                <div class="order-field">
+                    <span class="field-label">Комментарий</span>
+                    <span class="field-value">{{ order.comment }}</span>
+                </div>
+                {% endif %}
+                <div class="order-field">
+                    <span class="field-label">Создан</span>
+                    <span class="field-value">{{ order.created_at.strftime('%d.%m.%Y %H:%M') if order.created_at else '---' }}</span>
+                </div>
+                {% if order.paid_at %}
+                <div class="order-field">
+                    <span class="field-label">Оплачен</span>
+                    <span class="field-value">{{ order.paid_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="order-actions">
+                <a href="https://t.me/{{ admin_username }}" class="btn btn-outline" target="_blank">Связаться с поддержкой</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

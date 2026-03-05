@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ cat_info.name }}{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container">
+        <a href="{{ url_for('catalog') }}" class="back-link">&larr; Каталог</a>
+        <h1 class="page-title">{{ cat_info.name }}</h1>
+        <p class="page-subtitle">{{ cat_info.desc }}</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        {% if services %}
+        <div class="services-grid">
+            {% for svc in services %}
+            <div class="service-card">
+                <h3 class="service-name">{{ svc.name }}</h3>
+                <div class="service-price">
+                    {% if svc.coming_soon %}
+                        <span class="badge badge-muted">Скоро</span>
+                    {% elif svc.price_min %}
+                        от ${{ svc.price_min }}
+                    {% elif svc.price %}
+                        ${{ svc.price }}
+                        {% if svc.qty %}<span class="price-unit">/ шт.</span>{% endif %}
+                    {% else %}
+                        По запросу
+                    {% endif %}
+                </div>
+                {% if not svc.coming_soon %}
+                <a href="{{ url_for('service_detail', key=svc.key) }}" class="btn btn-primary btn-block">Заказать</a>
+                {% else %}
+                <button class="btn btn-outline btn-block" disabled>Скоро</button>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>В этой категории пока нет услуг</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

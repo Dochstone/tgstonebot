@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Оформление заказа{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container">
+        <h1 class="page-title">Оформление заказа</h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="checkout-layout">
+            <!-- Order summary -->
+            <div class="checkout-summary">
+                <h3>Ваш заказ</h3>
+                {% for item in cart %}
+                <div class="checkout-item">
+                    <span>{{ item.name }}</span>
+                    <span>${{ "%.2f"|format(item.price) }}</span>
+                </div>
+                {% endfor %}
+                <div class="checkout-total">
+                    <span>Итого:</span>
+                    <span>${{ "%.2f"|format(total) }}</span>
+                </div>
+            </div>
+
+            <!-- Checkout form -->
+            <div class="checkout-form-card">
+                <form method="POST" action="{{ url_for('checkout') }}" id="checkoutForm">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <div class="form-group">
+                        <label class="form-label">Ваш Telegram *</label>
+                        <input type="text" name="telegram" class="input" placeholder="@username"
+                               value="{{ session.get('tg_username', '') }}" required>
+                        <span class="form-hint">Для связи и доставки заказа</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Способ оплаты</label>
+                        <div class="payment-methods">
+                            {% if payment_details.usdt_trc20 %}
+                            <label class="payment-option">
+                                <input type="radio" name="payment_method" value="usdt_trc20" checked>
+                                <div class="payment-option-inner">
+                                    <strong>USDT TRC20</strong>
+                                    <span class="payment-desc">Перевод на кошелёк</span>
+                                </div>
+                            </label>
+                            {% endif %}
+
+                            {% if payment_details.usdt_ton %}
+                            <label class="payment-option">
+                                <input type="radio" name="payment_method" value="usdt_ton">
+                                <div class="payment-option-inner">
+                                    <strong>USDT TON</strong>
+                                    <span class="payment-desc">Перевод на кошелёк</span>
+                                </div>
+                            </label>
+                            {% endif %}
+
+                            {% if payment_details.usdt_bep20 %}
+                            <label class="payment-option">
+                                <input type="radio" name="payment_method" value="usdt_bep20">
+                                <div class="payment-option-inner">
+                                    <strong>USDT BEP20</strong>
+                                    <span class="payment-desc">Перевод на кошелёк</span>
+                                </div>
+                            </label>
+                            {% endif %}
+
+                            {% if has_crypto %}
+                            <label class="payment-option">
+                                <input type="radio" name="payment_method" value="cryptobot">
+                                <div class="payment-option-inner">
+                                    <strong>CryptoBot</strong>
+                                    <span class="payment-desc">Быстрая оплата через бота</span>
+                                </div>
+                            </label>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">
+                        Подтвердить заказ &mdash; ${{ "%.2f"|format(total) }}
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

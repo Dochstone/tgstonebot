@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Telegram Stars{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container">
+        <a href="{{ url_for('catalog') }}" class="back-link">&larr; Каталог</a>
+        <h1 class="page-title">Telegram Stars</h1>
+        <p class="page-subtitle">Звёзды Telegram по лучшим ценам. Выберите пакет.</p>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="services-grid">
+            {% for pkg in packages %}
+            <div class="service-card">
+                <h3 class="service-name">{{ pkg.stars }} звёзд</h3>
+                <div class="service-price">${{ pkg.price }}</div>
+                <form method="POST" action="{{ url_for('cart_add') }}" class="order-form-inline">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="service_key" value="stars_pkg_{{ loop.index0 }}">
+                    <input type="text" name="link" placeholder="@username для отправки" class="input" required>
+                    <button type="submit" class="btn btn-primary btn-block">В корзину</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

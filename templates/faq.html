@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}FAQ{% endblock %}
+
+{% block content %}
+<section class="section page-header">
+    <div class="container">
+        <h1 class="page-title">Частые вопросы</h1>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container" style="max-width: 800px;">
+        <div class="faq-list">
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Как происходит оплата?</span>
+                    <span class="faq-arrow">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>Мы принимаем оплату в USDT (TRC20, TON, BEP20) и через CryptoBot. После оформления заказа вы получите реквизиты для перевода. Оплата подтверждается в течение 5-15 минут.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Сколько времени занимает выполнение?</span>
+                    <span class="faq-arrow">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>Вывод в топ: 1-24 часа в зависимости от пакета. Чаты и каналы: передача в течение 1 часа после оплаты. Привлечение аудитории: 1-7 дней. Разработка ботов: сроки обсуждаются индивидуально.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Есть ли гарантии?</span>
+                    <span class="faq-arrow">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>Да! Мы гарантируем выполнение каждого заказа. Если услуга не может быть выполнена, мы делаем полный возврат средств. Для вывода в топ гарантируем попадание в топ-10 поиска.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Что такое "Вывод в топ"?</span>
+                    <span class="faq-arrow">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>Это продвижение вашего Telegram бота в поисковой выдаче. Мы запускаем определённое количество ботов, которые взаимодействуют с вашим ботом, повышая его позицию в поиске Telegram.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Как использовать промокод?</span>
+                    <span class="faq-arrow">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>При оформлении заказа на странице услуги введите промокод в соответствующее поле и нажмите "Проверить". Скидка будет автоматически применена к стоимости заказа.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Можно ли заказать через бота?</span>
+                    <span class="faq-arrow">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>Да! У нас есть Telegram бот с полным функционалом магазина. Вы можете оформить заказ как через сайт, так и через бота. Все заказы попадают в единую систему.</p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question" onclick="toggleFaq(this)">
+                    <span>Как отследить статус заказа?</span>
+                    <span class="faq-arrow">+</span>
+                </button>
+                <div class="faq-answer">
+                    <p>Перейдите в раздел "Мои заказы" и введите ваш Telegram username или номер заказа. Вы также можете проверить статус через нашего бота.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-3">
+            <p>Не нашли ответ на свой вопрос?</p>
+            <a href="https://t.me/{{ admin_username }}" class="btn btn-primary mt-1" target="_blank">Написать в поддержку</a>
+        </div>
+    </div>
+</section>
+
+<script>
+function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    item.classList.toggle('active');
+}
+</script>
+{% endblock %}
